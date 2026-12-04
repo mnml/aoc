@@ -15,14 +15,15 @@ func main() {
 		prg = append(prg, strings.IndexRune("rvbgyo", r))
 	}
 
-	run := func(prg []int) (dist int) {
-		a := 0
-		for _, b := range prg {
-			dist += 6 - (b-a+6)%6
-			a = b
-		}
-		return dist
+	fmt.Println(travel(prg))
+	fmt.Println(travel(slices.Sorted(slices.Values(prg))))
+}
+
+func travel(prg []int) (dist int) {
+	a := 0
+	for _, b := range prg {
+		dist += 6 - (b-a+6)%6
+		a = b
 	}
-	fmt.Println(run(prg))
-	fmt.Println(run(slices.Sorted(slices.Values(prg))))
+	return dist
 }
