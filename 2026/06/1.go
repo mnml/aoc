@@ -3,14 +3,12 @@ package main
 import (
 	"fmt"
 	"image"
-	"math"
 	"os"
 	"strings"
 )
 
 func main() {
 	input, _ := os.ReadFile("input.txt")
-	pos := map[string]image.Point{"1": {47, 30}, "2": {29, 59}, "3": {56, 35}}
 
 	lights := map[string][]string{}
 	for _, s := range strings.Fields(string(input)) {
@@ -21,51 +19,36 @@ func main() {
 		}
 	}
 
-	part1, shortest := "", math.MaxInt
-	for _, ok := pos["2026"]; !ok; _, ok = pos["2026"] {
-		for id := range lights {
-			dist, sum := map[string]int{id: 0}, 0
-			for queue := []string{id}; len(queue) > 0; queue = queue[1:] {
-				v := queue[0]
-				for _, n := range lights[v] {
-					if _, ok := dist[n]; !ok {
-						queue, dist[n] = append(queue, n), dist[v]+1
-						sum += dist[n]
-					}
-				}
-			}
-			if sum < shortest {
-				part1, shortest = id, sum
-			}
-
-			if _, ok := pos[id]; ok {
-				continue
-			}
-			ps := map[image.Point]bool{}
-			for dx := -dist["1"]; dx <= dist["1"]; dx++ {
-				dy := dist["1"] - abs(dx)
-				ps[image.Point{pos["1"].X + dx, pos["1"].Y + dy}] = true
-				ps[image.Point{pos["1"].X + dx, pos["1"].Y - dy}] = true
-			}
-			for p := range ps {
-				for k, q := range pos {
-					if abs(q.X-p.X)+abs(q.Y-p.Y) != dist[k] {
-						delete(ps, p)
-						break
-					}
-				}
-			}
-			if len(ps) == 1 {
-				for p := range ps {
-					pos[id] = p
+	corners := map[string]map[string]int{}
+	for id := range lights {
+		if len(lights[id]) != 2 {
+			continue
+		}
+		corners[id] = map[string]int{id: 0}
+		for queue := []string{id}; len(queue) > 0; queue = queue[1:] {
+			v := queue[0]
+			for _, n := range lights[v] {
+				if _, ok := corners[id][n]; !ok {
+					queue, corners[id][n] = append(queue, n), corners[id][v]+1
 				}
 			}
 		}
 	}
-	fmt.Println(part1)
-	fmt.Printf("%d,%d\n", pos["2026"].X, pos["2026"].Y)
-}
 
-func abs(x int) int {
-	return max(-x, x)
+	off := map[int]int{}
+	for id := range lights {
+		dists := map[int]bool{}
+		for _, c := range corners {
+			dists[c[id]] = true
+			off[c["2"]-c["1"]] = c["2026"] - c["1"]
+		}
+		if len(dists) == 1 {
+			fmt.Println(id)
+		}
+	}
+
+	ps := map[string]image.Point{"1": {47, 30}, "2": {29, 59}, "3": {56, 35}}
+	d := ps["2"].Sub(ps["1"])
+	u, v := off[d.X+d.Y], off[d.X-d.Y]
+	fmt.Printf("%d,%d\n", (u+v)/2+ps["1"].X, (u-v)/2+ps["1"].Y)
 }
